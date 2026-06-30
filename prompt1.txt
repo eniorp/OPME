@@ -1,0 +1,235 @@
+Criar um programa em Python para ler o arquivo CSV:
+
+c:\enio\claude.code\kitOPME\kitsOPME.csv
+
+O programa deve processar os registros do CSV e realizar inserts e consultas nas tabelas relacionadas aos kits OPME, seguindo exatamente a lógica abaixo.
+
+Regras gerais:
+
+* Utilizar transação no banco.
+* Validar duplicidades antes de inserir registros.
+* Utilizar parâmetros SQL.
+* Registrar logs de erro e sucesso.
+* Considerar as colunas do CSV:
+
+  * kit
+  * tuss
+  * itemOpme
+
+Fluxo do processamento:
+
+1. Buscar ou criar registro na tabela tipo_proc_opme
+
+---
+
+Executar:
+
+select id
+from tipo_proc_opme
+where nome = :kit
+
+Onde:
+
+* :kit vem da coluna "kit" do CSV.
+
+Se encontrar:
+
+* Armazenar o id encontrado na variável tipo_id.
+
+Se NÃO encontrar:
+
+* Buscar novo ID na sequence:
+  seq_tipo_proc_opme
+
+* Buscar a próxima ordem:
+  select max(ordem) + 1 from tipo_proc_opme
+
+* Inserir:
+
+insert into tipo_proc_opme
+(id, empresa_id, nome, ativo, alt_qtde, ordem, vincula_marca_kit, info_kitxmarcas)
+values
+(:id, 1, :nome, 1, 1, :ordem, 1, 1)
+
+Onde:
+
+* :id vem da sequence seq_tipo_proc_opme
+* :nome vem da coluna "kit"
+* :ordem vem do max(ordem) + 1
+
+Após inserir:
+
+* Armazenar o id gerado na variável tipo_id.
+
+2. Buscar exame
+
+---
+
+Executar:
+
+select id
+from exames
+where codigo = :tuss
+and ativo = 'S'
+
+Onde:
+
+* :tuss vem da coluna "tuss" do CSV.
+
+Armazenar o resultado na variável:
+
+* exame_id_aux
+
+Caso não encontre:
+
+* Registrar erro no log e continuar próximo registro.
+
+3. Inserir relacionamento tipo_proc_opmexexame
+
+---
+
+Buscar ID na sequence:
+
+* seq_tipo_proc_opmexexame
+
+Inserir:
+
+insert into tipo_proc_opmexexame
+(id, tipo_id, exame_id)
+values
+(:id, :tipo_id, :exame_id)
+
+Onde:
+
+* :id vem da sequence
+* :tipo_id vem da variável tipo_id
+* :exame_id vem da variável exame_id_aux
+
+Validar antes para não inserir duplicado.
+
+4. Buscar ou criar kit na tabela kit_cirurgias
+
+---
+
+Validar se já existe:
+
+select id
+from kit_cirurgias
+where upper(nome) = upper(:nome)
+
+Onde:
+
+* :nome vem da coluna "kit"
+
+Se existir:
+
+* Armazenar em kit_id.
+
+Se NÃO existir:
+
+* Buscar novo ID na sequence:
+  seq_kit_cirurgias
+
+* Inserir:
+
+insert into kit_cirurgias
+(id, nome, ativo, empresa_id, criado_wizard)
+values
+(:id, :nome, 'S', 1, 0)
+
+Onde:
+
+* :id vem da sequence
+* :nome vem da coluna "kit"
+
+Após inserir:
+
+* Armazenar o ID em kit_id.
+
+5. Inserir relacionamento tipo_proc_opmexkit
+
+---
+
+Buscar ID na sequence:
+
+* seq_tipo_proc_opmexkit
+
+Inserir:
+
+insert into tipo_proc_opmexkit
+(id, tipo_id, kit_id, ordem)
+values
+(:id, :tipo_id, :kit_id, 1)
+
+Onde:
+
+* :id vem da sequence
+* :tipo_id vem da variável tipo_id
+* :kit_id vem da variável kit_id
+
+Validar antes para evitar duplicidade.
+
+6. Inserir item do kit em kit_cirurgiasxitens
+
+---
+
+Buscar ID na sequence:
+
+* seq_kit_cirurgiasxitens
+
+Inserir:
+
+insert into kit_cirurgiasxitens
+(id, kit_id, exame_id, qtde)
+values
+(:id, :kit_id, :exame_id, 1)
+
+Onde:
+
+* :id vem da sequence
+* :kit_id vem da variável kit_id
+* :exame_id vem da variável exame_id_aux
+
+Após inserir:
+
+* Armazenar o ID gerado na variável item_id.
+
+7. Inserir material em kit_cirurgiasxmat
+
+---
+
+Buscar ID na sequence:
+
+* seq_kit_cirurgiasxmat
+
+Inserir:
+
+insert into kit_cirurgiasxmat
+(id, item_id, material_id, qtde)
+values
+(:id, :item_id, :material_id, 1)
+
+Onde:
+
+* :id vem da sequence
+* :item_id vem da variável item_id
+* :material_id vem da coluna "itemOpme" do CSV
+
+Validar duplicidade antes de inserir.
+
+## Requisitos técnicos:
+
+* Utilizar pandas para leitura do CSV.
+* Utilizar SQLAlchemy ou cx_Oracle para conexão Oracle.
+* Implementar tratamento de exceções.
+* Commit apenas ao final do processamento.
+* Em caso de erro no registro:
+
+  * registrar no log
+  * continuar processamento
+* Exibir ao final:
+
+  * quantidade de registros processados
+  * quantidade inserida
+  * quantidade ignorada
+  * quantidade com erro

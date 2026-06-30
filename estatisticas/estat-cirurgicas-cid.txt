@@ -1,0 +1,6 @@
+
+2) TOP 3 CIDs MAIS UTILIZADOS
+------------------------------------------------------------------
+"Z000";"Exame medico geral";7355
+"H353";"Degeneracao da macula e do polo posterior";1104
+"H269";"Catarata nao especificada";809

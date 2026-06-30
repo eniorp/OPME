@@ -1,0 +1,29 @@
+PS C:\Users\enio> python c:\enio\claude.code\kitOPME\inserir_kits.py -p mksaude
+Lidos 8 registros, agrupados em 2 kit(s).
+
+== Kit: 'Ureterrenolitotripsia flexível a laser unilateral'  tuss=31102360  (5 material(is)) ==
+  tipo_proc_opme        id=25 (criado)
+  exames                id=20443
+  tipo_proc_opmexexame  (criado)
+  kit_cirurgias         id=198 (criado)
+  tipo_proc_opmexkit    (criado)
+  kit_cirurgiasxitens   id=468 (criado)
+    kit_cirurgiasxmat  material_id=37659 (criado)
+    kit_cirurgiasxmat  material_id=37660 (criado)
+    kit_cirurgiasxmat  material_id=37661 (criado)
+    kit_cirurgiasxmat  material_id=37662 (criado)
+    kit_cirurgiasxmat  material_id=37663 (criado)
+
+== Kit: 'Ressecção endoscópica de prostata'  tuss=31201130  (3 material(is)) ==
+  tipo_proc_opme        id=26 (criado)
+  exames                id=19161
+  tipo_proc_opmexexame  (criado)
+  kit_cirurgias         id=199 (criado)
+  tipo_proc_opmexkit    (criado)
+  kit_cirurgiasxitens   id=469 (criado)
+    kit_cirurgiasxmat  material_id=37664 (criado)
+    kit_cirurgiasxmat  material_id=37665 (criado)
+    kit_cirurgiasxmat  material_id=37666 (criado)
+
+Commit realizado. 2 kit(s) processado(s).
+Resumo gravado em: c:\enio\claude.code\kitOPME\kits_inseridos.csv

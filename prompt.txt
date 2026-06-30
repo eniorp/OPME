@@ -1,0 +1,53 @@
+agora faça outro programa em python leia o csv c:\enio\claude.code\kitOPME\kitsOPME.csv
+o csv tem essa estrutura:
+tuss;kit;itemOpme;material_id
+31102360;Ureterrenolitotripsia flexível a laser unilateral;Bainha de acesso ureteral;37651
+31102360;Ureterrenolitotripsia flexível a laser unilateral;kit duplo J com fio hidrofílico;37652
+
+dar o select abaixo para pegar o id
+select id from tipo_proc_opme where nome = :kit
+onde :kit vem do csv
+caso não encontre inserir o registro, onde o :id abaixo pegar de seq_tipo_proc_opme
+a :ordem  pegar de select max(ordem) + 1 from tipo_proc_opme
+
+insert into tipo_proc_opme (id,empresa_id,nome,ativo,alt_qtde,ordem,vincula_marca_kit,info_kitxmarcas)
+values (:id,1,:nome,1,1,:ordem,1,1)
+
+armazenar o id da tabela tipo_proc_opme epassar como  parametro no :tipo_id
+
+já o :id do insert abaixo deve ser pego na sequencie seq_tipo_proc_opmexexame , 
+o :exame_id  armarzenar na variavel exame_id_aux pegar no 
+select id from exames where codigo = :tuss and ativo = 'S'  
+onde :tuss vem do csv
+
+insert into tipo_proc_opmexexame (id,tipo_id,exame_id) values (:id,:tipo_id,:exame_id)
+
+inserir na tabela kit_cirurgias
+insert into kit_cirurgias (id,nome,ativo,empresa_id,criado_wizard)
+values (:id,:nome,'S',1,0)
+onde 
+:id pegar de seq_kit_cirurgias
+:nome pegar do csv(coluna kit), cuidado para não incluir com nomes iguais
+depois inserir na tabela tipo_proc_opmexkit
+insert into tipo_proc_opmexkit (id,tipo_id, kit_id , ordem)
+values (:id,:tipo_id, :kit_id , 1)
+onde :id pegar de seq_tipo_proc_opmexkit
+:tipo_id mesmo campo id da tabela tipo_proc_opme
+:kit_id mesmo campo id da tabela kit_cirurgias
+
+depois inserir na tabela kit_cirurgiasxitens 
+insert into kit_cirurgiasxitens (id,kit_id,exame_id,qtde)
+values (:id,:kit_id,:exame_id,1)
+onde
+:id vem da seq_kit_cirurgiasxitens
+:kit_id mesmo campo id da tabela kit_cirurgias
+:exame_id vem da variavel exame_id_aux
+
+depois
+inserir na tabela kit_cirurgiasxmat
+insert into kit_cirurgiasxmat (id_item_id,material_id,qtde)
+values (:id,:item_id,:material_id,1)
+onde 
+:id pegar da sequece seq_kit_cirurgiasxmat
+:item_id mesmo da tabela kit_cirurgiasxitens
+:material_id vem do csv coluna itemOpme
